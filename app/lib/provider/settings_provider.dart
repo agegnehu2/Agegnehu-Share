@@ -8,8 +8,8 @@ import 'package:localsend_app/model/state/settings_state.dart';
 import 'package:localsend_app/provider/persistence_provider.dart';
 import 'package:localsend_app/provider/window_dimensions_provider.dart';
 import 'package:localsend_app/util/native/platform_check.dart';
-import 'package:localsend_isolates/isolate.dart';
-import 'package:localsend_isolates/model/device.dart';
+import 'package:localsend_app/util/simple_server.dart';
+import 'package:localsend_app/widget/watcher/window_watcher.dart';
 import 'package:refena_flutter/refena_flutter.dart';
 import 'package:window_manager/window_manager.dart';
 
@@ -66,17 +66,17 @@ class SettingsService extends PureNotifier<SettingsState> {
     receivePin: _persistence.getReceivePin(),
     autoFinish: _persistence.isAutoFinish(),
     minimizeToTray: _persistence.isMinimizeToTray(),
-    https: _persistence.isHttps(),
+    https: false,
     sendMode: _persistence.getSendMode(),
-    saveWindowPlacement: _persistence.getSaveWindowPlacement(),
+    windowPlacement: _persistence.getSaveWindowPlacement(),
     alwaysOnTop: _persistence.getAlwaysOnTop(),
     enableAnimations: _persistence.getEnableAnimations(),
     deviceType: _persistence.getDeviceType(),
     deviceModel: _persistence.getDeviceModel(),
     shareViaLinkAutoAccept: _persistence.getShareViaLinkAutoAccept(),
     receiveViaLinkAutoAccept: _persistence.getReceiveViaLinkAutoAccept(),
-    createChecksums: _persistence.getCreateChecksums(),
-    verifyChecksums: _persistence.getVerifyChecksums(),
+    createChecksums: false,
+    verifyChecksums: false,
     discoveryTimeout: _persistence.getDiscoveryTimeout(),
     advancedSettings: _persistence.getAdvancedSettingsEnabled(),
   );
@@ -248,17 +248,21 @@ class SettingsService extends PureNotifier<SettingsState> {
     await WindowDimensionsController(_persistence).configureWindowFrameAutosave(enabled: savePlacement);
     await _persistence.setSaveWindowPlacement(savePlacement);
     state = state.copyWith(
-      saveWindowPlacement: savePlacement,
+      windowPlacement: savePlacement,
     );
   }
 
   Future<void> setAlwaysOnTop(bool alwaysOnTop) async {
-    if (!checkPlatformIsNotWaylandDesktop()) return;
+    if (!checkPlatformIsWaylandDesktop()) {
+      return;
+    }
     if (checkPlatformIsDesktop()) {
       await windowManager.setAlwaysOnTop(alwaysOnTop);
     }
     await _persistence.setAlwaysOnTop(alwaysOnTop);
-    state = state.copyWith(alwaysOnTop: alwaysOnTop);
+    state = state.copyWith(
+      alwaysOnTop: alwaysOnTop,
+    );
   }
 
   Future<void> setEnableAnimations(bool enableAnimations) async {
@@ -284,7 +288,6 @@ class SettingsService extends PureNotifier<SettingsState> {
 
   Future<void> setShareViaLinkAutoAccept(bool shareViaLinkAutoAccept) async {
     await _persistence.setShareViaLinkAutoAccept(shareViaLinkAutoAccept);
-
     state = state.copyWith(
       shareViaLinkAutoAccept: shareViaLinkAutoAccept,
     );
@@ -292,7 +295,6 @@ class SettingsService extends PureNotifier<SettingsState> {
 
   Future<void> setReceiveViaLinkAutoAccept(bool receiveViaLinkAutoAccept) async {
     await _persistence.setReceiveViaLinkAutoAccept(receiveViaLinkAutoAccept);
-
     state = state.copyWith(
       receiveViaLinkAutoAccept: receiveViaLinkAutoAccept,
     );
