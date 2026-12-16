@@ -8,7 +8,6 @@ import 'package:localsend_app/model/state/settings_state.dart';
 import 'package:localsend_app/provider/persistence_provider.dart';
 import 'package:localsend_app/provider/window_dimensions_provider.dart';
 import 'package:localsend_app/util/native/platform_check.dart';
-import 'package:localsend_app/util/simple_server.dart';
 import 'package:localsend_app/widget/watcher/window_watcher.dart';
 import 'package:refena_flutter/refena_flutter.dart';
 import 'package:window_manager/window_manager.dart';
@@ -68,7 +67,7 @@ class SettingsService extends PureNotifier<SettingsState> {
     minimizeToTray: _persistence.isMinimizeToTray(),
     https: false,
     sendMode: _persistence.getSendMode(),
-    windowPlacement: _persistence.getSaveWindowPlacement(),
+    saveWindowPlacement: _persistence.getSaveWindowPlacement(),
     alwaysOnTop: _persistence.getAlwaysOnTop(),
     enableAnimations: _persistence.getEnableAnimations(),
     deviceType: _persistence.getDeviceType(),
